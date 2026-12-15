@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import NextLink from "next/link";
+import Link from "@/i18n/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Menu, Search, ShoppingBag, User } from "lucide-react";
@@ -9,7 +10,9 @@ import { ProductVisual } from "@/components/brand/product-visual";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { SearchDialog } from "@/components/layout/search-dialog";
 import { mainNav, megaMenu } from "@/components/layout/nav-data";
-import { featured } from "@/data/catalog";
+import { shop } from "@/data/catalog";
+import { useI18n } from "@/i18n/context";
+import { stripLocale } from "@/i18n/config";
 import { useCart } from "@/stores/cart";
 import { useMounted } from "@/hooks/use-mounted";
 import { cn } from "@/lib/utils";
@@ -23,7 +26,10 @@ function IconLink({ href, label, children }: { href: string; label: string; chil
 }
 
 export function Header() {
+  const { t, locale, href } = useI18n();
+  const h = t.common.header;
   const pathname = usePathname();
+  const other = locale === "fr" ? "en" : "fr";
   const mounted = useMounted();
   const count = useCart((s) => s.lines.reduce((n, l) => n + l.quantity, 0));
   const openCart = useCart((s) => s.setOpen);
@@ -38,8 +44,10 @@ export function Header() {
     return () => window.removeEventListener("keydown", close);
   }, []);
 
-  const isActive = (href: string) => pathname.startsWith(href);
-  const highlight = featured[0];
+  const isActive = (path: string) => pathname.startsWith(href(path));
+  const highlight = shop(locale).featured[0];
+  const nav = mainNav(t);
+  const menuLinks = megaMenu(t, locale);
 
   return (
     <header className="sticky top-0 z-40 border-b border-linen/80 bg-ivory/90 backdrop-blur-md supports-[backdrop-filter]:bg-ivory/80">
@@ -48,15 +56,15 @@ export function Header() {
           <button
             type="button"
             className="grid size-11 place-items-center rounded-full hover:bg-sand xl:hidden"
-            aria-label="Ouvrir le menu"
+            aria-label={h.openMenu}
             aria-expanded={menu}
             onClick={() => setMenu(true)}
           >
             <Menu className="size-5" strokeWidth={1.4} />
           </button>
-          <nav aria-label="Navigation principale" className="hidden xl:block">
+          <nav aria-label={t.common.nav.main} className="hidden xl:block">
             <ul className="flex items-center gap-6 xl:gap-8">
-              {mainNav.slice(0, 4).map((item) =>
+              {nav.slice(0, 4).map((item) =>
                 item.mega ? (
                   <li
                     key={item.href}
@@ -84,9 +92,9 @@ export function Header() {
                       <div className="container-luxe grid grid-cols-[1fr_1fr_1fr_1.1fr] gap-10 py-10">
                         {(
                           [
-                            ["Textures", megaMenu.textures],
-                            ["Type de perruque", megaMenu.types],
-                            ["Longueur", megaMenu.lengths],
+                            [t.common.nav.textures, menuLinks.textures],
+                            [t.common.nav.types, menuLinks.types],
+                            [t.common.nav.lengths, menuLinks.lengths],
                           ] as const
                         ).map(([title, links]) => (
                           <div key={title}>
@@ -105,14 +113,14 @@ export function Header() {
                         <Link href={`/produit/${highlight.slug}/`} onClick={() => setMega(false)} className="group relative block overflow-hidden">
                           <ProductVisual visual={highlight.visuals[0]} className="aspect-[4/3] transition-transform duration-700 group-hover:scale-[1.03]" />
                           <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-espresso/80 to-transparent p-5 text-ivory">
-                            <span className="eyebrow text-gold">Signature</span>
+                            <span className="eyebrow text-gold">{h.signature}</span>
                             <span className="block font-serif text-2xl">{highlight.name}</span>
                           </span>
                         </Link>
                       </div>
                       <div className="container-luxe pb-8">
                         <Link href="/perruques/" onClick={() => setMega(false)} className="text-sm underline underline-offset-4">
-                          Voir toutes les perruques
+                          {h.seeAllWigs}
                         </Link>
                       </div>
                     </div>
@@ -133,23 +141,34 @@ export function Header() {
           </nav>
         </div>
 
-        <Link href="/" aria-label="SENDYL Hair, retour à l'accueil" className="justify-self-center">
+        <Link href="/" aria-label={h.home} className="justify-self-center">
           <Brand decorative className="w-36 text-espresso sm:w-44 lg:w-52" />
         </Link>
 
         <div className="flex items-center justify-end gap-0.5">
-          <button type="button" aria-label="Rechercher" onClick={() => setSearch(true)} className="grid size-11 place-items-center rounded-full hover:bg-sand">
+          <button type="button" aria-label={h.search} onClick={() => setSearch(true)} className="grid size-11 place-items-center rounded-full hover:bg-sand">
             <Search className="size-5" strokeWidth={1.4} />
           </button>
           <span className="hidden sm:block">
-            <IconLink href="/compte/" label="Mon compte">
+            <NextLink
+              href={`/${other}${stripLocale(pathname)}`}
+              hrefLang={other}
+              lang={other}
+              aria-label={t.common.language.switchTo}
+              className="grid size-11 place-items-center rounded-full text-[0.7rem] uppercase tracking-[0.14em] hover:bg-sand"
+            >
+              {other}
+            </NextLink>
+          </span>
+          <span className="hidden sm:block">
+            <IconLink href="/compte/" label={h.account}>
               <User className="size-5" strokeWidth={1.4} />
             </IconLink>
           </span>
           <button
             type="button"
             onClick={() => openCart(true)}
-            aria-label={`Panier, ${mounted ? count : 0} article${count > 1 ? "s" : ""}`}
+            aria-label={h.cart(mounted ? count : 0)}
             className="relative grid size-11 place-items-center rounded-full hover:bg-sand"
           >
             <ShoppingBag className="size-5" strokeWidth={1.4} />
@@ -164,10 +183,10 @@ export function Header() {
 
       <Sheet open={menu} onOpenChange={setMenu}>
         <SheetContent side="left" className="w-[88%] bg-ivory p-0 sm:max-w-sm">
-          <SheetTitle className="sr-only">Menu</SheetTitle>
-          <nav aria-label="Navigation mobile" className="flex h-full flex-col overflow-y-auto px-7 pb-8 pt-16">
+          <SheetTitle className="sr-only">{h.menu}</SheetTitle>
+          <nav aria-label={h.mobileNav} className="flex h-full flex-col overflow-y-auto px-7 pb-8 pt-16">
             <ul className="space-y-1">
-              {mainNav.map((item) => (
+              {nav.map((item) => (
                 <li key={item.href}>
                   <Link href={item.href} onClick={() => setMenu(false)} className="block py-2.5 font-serif text-3xl">
                     {item.label}
@@ -176,9 +195,9 @@ export function Header() {
               ))}
             </ul>
             <div className="hairline my-8" />
-            <p className="eyebrow mb-3">Textures</p>
+            <p className="eyebrow mb-3">{t.common.nav.textures}</p>
             <ul className="grid grid-cols-2 gap-2">
-              {megaMenu.textures.map((l) => (
+              {menuLinks.textures.map((l) => (
                 <li key={l.href}>
                   <Link href={l.href} onClick={() => setMenu(false)} className="block py-2 text-sm">
                     {l.label}
@@ -188,8 +207,11 @@ export function Header() {
             </ul>
             <div className="mt-auto space-y-3 pt-8 text-sm">
               <Link href="/compte/" onClick={() => setMenu(false)} className="flex items-center gap-3 py-2">
-                <User className="size-4" strokeWidth={1.4} aria-hidden /> Mon compte
+                <User className="size-4" strokeWidth={1.4} aria-hidden /> {h.account}
               </Link>
+              <NextLink href={`/${other}${stripLocale(pathname)}`} hrefLang={other} lang={other} className="flex items-center gap-3 py-2">
+                {t.common.language.switchTo}
+              </NextLink>
               <Brand shape="tagline" decorative className="w-48 text-mocha" />
             </div>
           </nav>

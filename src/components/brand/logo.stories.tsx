@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { Brand } from "./logo";
 
-const meta = { title: "Marque/Logo", component: Brand, args: { className: "w-72 text-espresso" } } satisfies Meta<typeof Brand>;
+const meta = { title: "Marque/Logo", component: Brand, args: { className: "w-72 text-espresso", label: "SENDYL Hair" } } satisfies Meta<typeof Brand>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 

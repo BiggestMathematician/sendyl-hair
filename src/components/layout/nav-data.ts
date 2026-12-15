@@ -1,57 +1,62 @@
-import { collections, labels } from "@/data/catalog";
+import { getCollections } from "@/data/catalog";
+import type { Locale } from "@/i18n/config";
+import type { ClientDictionary as Dictionary } from "@/i18n/fr/client";
 
-export const mainNav = [
-  { href: "/nouveautes/", label: "Nouveautés" },
-  { href: "/meilleures-ventes/", label: "Meilleures ventes" },
-  { href: "/perruques/", label: "Perruques", mega: true },
-  { href: "/soins/", label: "Soins" },
-  { href: "/a-propos/", label: "La maison" },
-  { href: "/contact/", label: "Contact" },
+export const mainNav = (t: Dictionary) => [
+  { href: "/nouveautes/", label: t.common.nav.new },
+  { href: "/meilleures-ventes/", label: t.common.nav.bestSellers },
+  { href: "/perruques/", label: t.common.nav.wigs, mega: true },
+  { href: "/soins/", label: t.common.nav.care },
+  { href: "/a-propos/", label: t.common.nav.house },
+  { href: "/contact/", label: t.common.nav.contact },
 ];
 
-export const megaMenu = {
-  textures: collections.map((c) => ({ href: `/collections/${c.slug}/`, label: c.name })),
-  types: Object.entries(labels.wigType).map(([k, label]) => ({ href: `/perruques/?type=${k}`, label })),
+export const megaMenu = (t: Dictionary, locale: Locale) => ({
+  textures: getCollections(locale).map((c) => ({ href: `/collections/${c.slug}/`, label: c.name })),
+  types: Object.entries(t.common.labels.wigType).map(([k, label]) => ({ href: `/perruques/?type=${k}`, label })),
   lengths: [
-    { href: "/perruques/?longueur=courte", label: "Courtes · jusqu'à 14\"" },
-    { href: "/perruques/?longueur=mi-longue", label: "Mi-longues · 16 à 22\"" },
-    { href: "/perruques/?longueur=longue", label: "Longues · 24\" et plus" },
+    { href: "/perruques/?longueur=courte", label: t.common.nav.lengthShort },
+    { href: "/perruques/?longueur=mi-longue", label: t.common.nav.lengthMid },
+    { href: "/perruques/?longueur=longue", label: t.common.nav.lengthLong },
   ],
-};
+});
 
-export const footerNav = [
-  {
-    title: "Boutique",
-    links: [
-      { href: "/perruques/", label: "Toutes les perruques" },
-      { href: "/nouveautes/", label: "Nouveautés" },
-      { href: "/meilleures-ventes/", label: "Meilleures ventes" },
-      { href: "/soins/", label: "Soins & accessoires" },
-    ],
-  },
-  {
-    title: "Aide",
-    links: [
-      { href: "/livraison-retours/", label: "Livraison & retours" },
-      { href: "/faq/", label: "Questions fréquentes" },
-      { href: "/compte/commandes/", label: "Suivre ma commande" },
-      { href: "/contact/", label: "Nous écrire" },
-    ],
-  },
-  {
-    title: "La maison",
-    links: [
-      { href: "/a-propos/", label: "Notre histoire" },
-      { href: "/compte/accessibilite/", label: "Accessibilité" },
-      { href: "/plan-du-site/", label: "Plan du site" },
-    ],
-  },
-  {
-    title: "Informations",
-    links: [
-      { href: "/mentions-legales/", label: "Mentions légales" },
-      { href: "/cgv/", label: "Conditions générales de vente" },
-      { href: "/confidentialite/", label: "Confidentialité & cookies" },
-    ],
-  },
-];
+export const footerNav = (t: Dictionary) => {
+  const f = t.common.footer;
+  return [
+    {
+      title: f.shop,
+      links: [
+        { href: "/perruques/", label: t.common.nav.allWigs },
+        { href: "/nouveautes/", label: t.common.nav.new },
+        { href: "/meilleures-ventes/", label: t.common.nav.bestSellers },
+        { href: "/soins/", label: f.careAccessories },
+      ],
+    },
+    {
+      title: f.help,
+      links: [
+        { href: "/livraison-retours/", label: f.shipping },
+        { href: "/faq/", label: f.faq },
+        { href: "/compte/commandes/", label: f.track },
+        { href: "/contact/", label: f.write },
+      ],
+    },
+    {
+      title: f.house,
+      links: [
+        { href: "/a-propos/", label: f.story },
+        { href: "/compte/accessibilite/", label: f.accessibility },
+        { href: "/plan-du-site/", label: f.sitemap },
+      ],
+    },
+    {
+      title: f.info,
+      links: [
+        { href: "/mentions-legales/", label: f.legal },
+        { href: "/cgv/", label: f.terms },
+        { href: "/confidentialite/", label: f.privacy },
+      ],
+    },
+  ];
+};
