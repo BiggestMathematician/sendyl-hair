@@ -162,7 +162,10 @@ export function CatalogView({ preset, wigFilters = true }: { preset: Preset; wig
             <Button variant="outline" className="mt-6" onClick={() => update(emptyFilters)}>Réinitialiser les filtres</Button>
           </div>
         ) : (
-          <ProductGrid products={shown} priority={4} className={cn("mt-10 lg:grid-cols-3")} />
+          <>
+            <h2 className="sr-only">Produits</h2>
+            <ProductGrid products={shown} priority={4} className={cn("mt-10 lg:grid-cols-3")} />
+          </>
         )}
       </div>
       <Sheet open={open} onOpenChange={setOpen}>

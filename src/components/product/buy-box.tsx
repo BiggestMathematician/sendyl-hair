@@ -68,6 +68,7 @@ export function BuyBox({ product, rating }: { product: Product; rating?: { value
         <li className="flex items-center gap-2"><Lock className="size-4" aria-hidden strokeWidth={1.4} /> Paiement sécurisé Stripe, Apple Pay, Google Pay</li>
       </ul>
 
+      <h2 className="sr-only">Informations produit</h2>
       <Accordion className="mt-8 border-t border-linen">
         <AccordionItem value="specs">
           <AccordionTrigger className="py-5 text-[0.78rem] uppercase tracking-[0.14em]">Caractéristiques techniques</AccordionTrigger>
