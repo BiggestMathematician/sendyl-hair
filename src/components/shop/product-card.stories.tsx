@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { products } from "@/data/catalog";
+import { getProducts } from "@/data/catalog";
 import { ProductCard } from "./product-card";
+
+const products = getProducts("fr");
 
 const meta = {
   title: "Boutique/Carte produit",

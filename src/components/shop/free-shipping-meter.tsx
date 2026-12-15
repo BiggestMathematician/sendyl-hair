@@ -1,8 +1,12 @@
+"use client";
+
 import { Truck } from "lucide-react";
-import { formatPrice, site } from "@/lib/site";
+import { useI18n } from "@/i18n/context";
+import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 export function FreeShippingMeter({ gap, className }: { gap: number; className?: string }) {
+  const { t, price } = useI18n();
   const progress = Math.min(100, ((site.freeShippingThreshold - gap) / site.freeShippingThreshold) * 100);
   return (
     <div className={cn("text-sm", className)}>
@@ -10,15 +14,15 @@ export function FreeShippingMeter({ gap, className }: { gap: number; className?:
         <Truck className="size-4 text-gold-deep" aria-hidden strokeWidth={1.4} />
         {gap > 0 ? (
           <span>
-            Plus que <strong className="font-medium">{formatPrice(gap)}</strong> pour la livraison offerte
+            {t.shop.freeShipping.gapBefore}<strong className="font-medium">{price(gap)}</strong>{t.shop.freeShipping.gapAfter}
           </span>
         ) : (
-          <span>La livraison standard vous est offerte</span>
+          <span>{t.shop.freeShipping.reached}</span>
         )}
       </p>
       <div
         role="progressbar"
-        aria-label="Progression vers la livraison offerte"
+        aria-label={t.shop.freeShipping.progress}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(progress)}

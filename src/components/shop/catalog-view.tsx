@@ -6,10 +6,9 @@ import { ProductGrid } from "@/components/shop/product-grid";
 import { Sheet, SheetContent, SheetFooter, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { useCatalog } from "@/hooks/use-catalog";
-import { labels } from "@/data/catalog";
 import { applyFilters, countActive, emptyFilters, lengthBands, parseFilters, serializeFilters, sorts, type FilterState } from "@/lib/filters";
-import { formatPrice } from "@/lib/site";
-import type { Product } from "@/lib/types";
+import { useI18n } from "@/i18n/context";
+import type { ColorOption, Product } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 type ListKey = "longueur" | "couleur" | "texture" | "type" | "lace";
@@ -46,6 +45,9 @@ function Check({ checked, onChange, children }: { checked: boolean; onChange: ()
 
 export function CatalogView({ preset, wigFilters = true }: { preset: Preset; wigFilters?: boolean }) {
   const catalog = useCatalog();
+  const { t, price } = useI18n();
+  const f = t.shop.filters;
+  const labels = t.common.labels;
   const [filters, setFilters] = useState<FilterState>(emptyFilters);
   const [open, setOpen] = useState(false);
 
@@ -69,50 +71,47 @@ export function CatalogView({ preset, wigFilters = true }: { preset: Preset; wig
   const results = useMemo(() => applyFilters(pool, filters), [pool, filters]);
   const shown = results;
   const maxPrice = Math.max(...pool.map((p) => p.price), 0);
-  const colors = [...new Set(pool.filter((p) => p.category === "perruque").map((p) => `${p.color}|${p.colorHex}`))];
+  const colors = [...new Map<string, ColorOption>(pool.flatMap((p) => p.colors.map((c) => [c.tone, c]))).values()];
   const active = countActive(filters);
 
   const panel = (
     <div>
       {wigFilters && (
         <>
-          <Group legend="Longueur">
+          <Group legend={f.length}>
             {lengthBands.map((b) => (
-              <Check key={b.id} checked={filters.longueur.includes(b.id)} onChange={() => toggle("longueur", b.id)}>{b.label}</Check>
+              <Check key={b.id} checked={filters.longueur.includes(b.id)} onChange={() => toggle("longueur", b.id)}>{f.lengths[b.id]}</Check>
             ))}
           </Group>
-          <Group legend="Couleur">
-            {colors.map((c) => {
-              const [name, hex] = c.split("|");
-              return (
-                <Check key={name} checked={filters.couleur.includes(name)} onChange={() => toggle("couleur", name)}>
-                  <span aria-hidden className="size-4 rounded-full ring-1 ring-linen" style={{ background: hex }} />
-                  {name}
-                </Check>
-              );
-            })}
+          <Group legend={f.color}>
+            {colors.map((c) => (
+              <Check key={c.tone} checked={filters.couleur.includes(c.tone)} onChange={() => toggle("couleur", c.tone)}>
+                <span aria-hidden className="size-4 rounded-full ring-1 ring-linen" style={{ background: c.hex }} />
+                {c.name}
+              </Check>
+            ))}
           </Group>
-          <Group legend="Texture">
+          <Group legend={f.texture}>
             {Object.entries(labels.texture).map(([k, l]) => (
               <Check key={k} checked={filters.texture.includes(k)} onChange={() => toggle("texture", k)}>{l}</Check>
             ))}
           </Group>
-          <Group legend="Type de perruque">
+          <Group legend={f.wigType}>
             {Object.entries(labels.wigType).map(([k, l]) => (
               <Check key={k} checked={filters.type.includes(k)} onChange={() => toggle("type", k)}>{l}</Check>
             ))}
           </Group>
-          <Group legend="Type de lace">
+          <Group legend={f.laceType}>
             {Object.entries(labels.laceType).map(([k, l]) => (
               <Check key={k} checked={filters.lace.includes(k)} onChange={() => toggle("lace", k)}>{l}</Check>
             ))}
           </Group>
         </>
       )}
-      <Group legend="Prix">
+      <Group legend={f.price}>
         <label htmlFor="prix-max" className="flex justify-between text-sm">
-          <span>Prix maximum</span>
-          <span className="tabular-nums">{formatPrice(filters.prixMax ?? maxPrice)}</span>
+          <span>{f.maxPrice}</span>
+          <span className="tabular-nums">{price(filters.prixMax ?? maxPrice)}</span>
         </label>
         <input
           id="prix-max"
@@ -125,56 +124,56 @@ export function CatalogView({ preset, wigFilters = true }: { preset: Preset; wig
           className="mt-3 w-full accent-espresso"
         />
       </Group>
-      <Group legend="Disponibilité">
-        <Check checked={filters.dispo} onChange={() => update({ dispo: !filters.dispo })}>En stock uniquement</Check>
+      <Group legend={f.availability}>
+        <Check checked={filters.dispo} onChange={() => update({ dispo: !filters.dispo })}>{f.inStock}</Check>
       </Group>
     </div>
   );
 
   return (
     <div className="lg:grid lg:grid-cols-[16rem_1fr] lg:gap-12">
-      <aside aria-label="Filtres" className="hidden lg:block">{panel}</aside>
+      <aside aria-label={f.label} className="hidden lg:block">{panel}</aside>
       <div>
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-linen pb-4">
           <Button variant="outline" size="sm" className="lg:hidden" onClick={() => setOpen(true)}>
-            <SlidersHorizontal aria-hidden /> Filtrer{active > 0 && ` (${active})`}
+            <SlidersHorizontal aria-hidden /> {f.filter}{active > 0 && ` (${active})`}
           </Button>
           <p role="status" className="text-sm text-cocoa">
-            {shown.length} produit{shown.length > 1 ? "s" : ""}
+            {f.count(shown.length)}
           </p>
           <div className="flex items-center gap-3">
             {active > 0 && (
               <button type="button" onClick={() => update({ ...emptyFilters, tri: filters.tri })} className="hidden items-center gap-1 text-sm underline underline-offset-4 sm:flex">
-                <X className="size-3.5" aria-hidden /> Effacer les filtres
+                <X className="size-3.5" aria-hidden /> {f.clearAll}
               </button>
             )}
-            <label htmlFor="tri" className="sr-only">Trier par</label>
+            <label htmlFor="tri" className="sr-only">{f.sortBy}</label>
             <select id="tri" value={filters.tri} onChange={(e) => update({ tri: e.target.value })} className="h-10 border border-input bg-transparent px-3 text-sm">
               {sorts.map((s) => (
-                <option key={s.id} value={s.id}>{s.label}</option>
+                <option key={s} value={s}>{f.sorts[s]}</option>
               ))}
             </select>
           </div>
         </div>
         {shown.length === 0 ? (
           <div className="py-24 text-center">
-            <p className="font-serif text-3xl">Aucun modèle ne correspond</p>
-            <Button variant="outline" className="mt-6" onClick={() => update(emptyFilters)}>Réinitialiser les filtres</Button>
+            <p className="font-serif text-3xl">{f.none}</p>
+            <Button variant="outline" className="mt-6" onClick={() => update(emptyFilters)}>{f.reset}</Button>
           </div>
         ) : (
           <>
-            <h2 className="sr-only">Produits</h2>
+            <h2 className="sr-only">{f.products}</h2>
             <ProductGrid products={shown} priority={4} className={cn("mt-10 lg:grid-cols-3")} />
           </>
         )}
       </div>
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent side="left" className="w-[90%] bg-ivory p-0">
-          <SheetTitle className="px-6 pt-6 font-serif text-2xl">Filtrer</SheetTitle>
+          <SheetTitle className="px-6 pt-6 font-serif text-2xl">{f.filter}</SheetTitle>
           <div className="flex-1 overflow-y-auto px-6">{panel}</div>
           <SheetFooter className="flex-row border-t border-linen px-6">
-            <Button variant="outline" className="flex-1" onClick={() => update(emptyFilters)}>Effacer</Button>
-            <Button className="flex-1" onClick={() => setOpen(false)}>Voir {shown.length}</Button>
+            <Button variant="outline" className="flex-1" onClick={() => update(emptyFilters)}>{f.clear}</Button>
+            <Button className="flex-1" onClick={() => setOpen(false)}>{f.show(shown.length)}</Button>
           </SheetFooter>
         </SheetContent>
       </Sheet>

@@ -1,20 +1,26 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/i18n/link";
 import { Plus } from "lucide-react";
 import { ProductVisual } from "@/components/brand/product-visual";
 import { Price } from "@/components/shop/price";
 import { useCart } from "@/stores/cart";
+import { useI18n } from "@/i18n/context";
+import { variantLabel } from "@/data/catalog";
 import { useProduct } from "@/hooks/use-catalog";
 import { productHref } from "@/lib/routes";
 import type { Product } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
+export const firstInStock = (p: Product) => p.variants.find((v) => v.stock > 0);
+
 export function ProductCard({ product: base, priority, className }: { product: Product; priority?: boolean; className?: string }) {
   const product = useProduct(base);
+  const { t } = useI18n();
   const add = useCart((s) => s.add);
-  const soldOut = product.stock <= 0;
-  const badge = soldOut ? "Épuisé" : product.compareAtPrice ? "Offre" : product.isNew ? "Nouveau" : product.bestSeller ? "Best-seller" : undefined;
+  const quick = firstInStock(product);
+  const b = t.shop.card.badges;
+  const badge = !quick ? b.soldOut : product.compareAtPrice ? b.sale : product.isNew ? b.new : product.bestSeller ? b.bestSeller : undefined;
   const href = productHref(product);
 
   return (
@@ -27,11 +33,11 @@ export function ProductCard({ product: base, priority, className }: { product: P
         {badge && (
           <span className="absolute left-3 top-3 bg-ivory/95 px-2.5 py-1 text-[0.65rem] uppercase tracking-[0.16em] text-espresso">{badge}</span>
         )}
-        {!soldOut && (
+        {quick && (
           <button
             type="button"
-            onClick={() => add(product.id)}
-            aria-label={`Ajouter ${product.name} au panier`}
+            onClick={() => add(product.id, quick.id)}
+            aria-label={t.shop.card.quickAdd(product.name, variantLabel(product, quick))}
             className="absolute bottom-3 right-3 z-10 grid size-11 place-items-center rounded-full bg-ivory text-espresso shadow-sm transition-all duration-500 hover:bg-espresso hover:text-ivory lg:translate-y-3 lg:opacity-0 lg:group-focus-within:translate-y-0 lg:group-focus-within:opacity-100 lg:group-hover:translate-y-0 lg:group-hover:opacity-100"
           >
             <Plus className="size-4" strokeWidth={1.5} />
@@ -47,12 +53,14 @@ export function ProductCard({ product: base, priority, className }: { product: P
           </h3>
           <p className="mt-1 text-[0.8rem] text-cocoa">{product.shortDescription}</p>
         </div>
-        <Price price={product.price} compareAt={product.compareAtPrice} className="text-sm" />
+        <Price price={product.price} compareAt={product.compareAtPrice} from={new Set(product.variants.map((v) => v.price)).size > 1} className="text-sm" />
       </div>
       {product.category === "perruque" && (
         <p className="mt-2 flex items-center gap-2 text-xs text-cocoa">
-          <span aria-hidden className="size-3 rounded-full ring-1 ring-linen" style={{ background: product.colorHex }} />
-          {product.color}
+          {product.colors.map((c) => (
+            <span key={c.tone} aria-hidden className="size-3 rounded-full ring-1 ring-linen" style={{ background: c.hex }} />
+          ))}
+          {product.colors.length > 1 ? t.shop.card.colors(product.colors.length) : product.color}
         </p>
       )}
     </article>

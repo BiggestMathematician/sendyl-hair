@@ -1,17 +1,13 @@
 import type { Product } from "@/lib/types";
 
+// Identifiants stables (paramètres d'URL) ; libellés dans t.shop.filters
 export const lengthBands = [
-  { id: "courte", label: "Courte (≤ 14\")", test: (l: number) => l <= 14 },
-  { id: "mi-longue", label: "Mi-longue (16–22\")", test: (l: number) => l >= 16 && l <= 22 },
-  { id: "longue", label: "Longue (≥ 24\")", test: (l: number) => l >= 24 },
+  { id: "courte", test: (l: number) => l <= 14 },
+  { id: "mi-longue", test: (l: number) => l >= 16 && l <= 22 },
+  { id: "longue", test: (l: number) => l >= 24 },
 ] as const;
 
-export const sorts = [
-  { id: "pertinence", label: "Pertinence" },
-  { id: "nouveautes", label: "Nouveautés" },
-  { id: "prix-asc", label: "Prix croissant" },
-  { id: "prix-desc", label: "Prix décroissant" },
-] as const;
+export const sorts = ["pertinence", "nouveautes", "prix-asc", "prix-desc"] as const;
 
 export interface FilterState {
   longueur: string[];
@@ -51,8 +47,8 @@ export function serializeFilters(f: FilterState) {
 
 export function applyFilters(list: Product[], f: FilterState) {
   const out = list.filter((p) => {
-    if (f.longueur.length && !f.longueur.some((id) => p.lengthInches && lengthBands.find((b) => b.id === id)?.test(p.lengthInches))) return false;
-    if (f.couleur.length && !f.couleur.includes(p.color)) return false;
+    if (f.longueur.length && !f.longueur.some((id) => p.lengths.some((l) => lengthBands.find((b) => b.id === id)?.test(l)))) return false;
+    if (f.couleur.length && !p.colors.some((c) => f.couleur.includes(c.tone))) return false;
     if (f.texture.length && !f.texture.includes(p.texture ?? "")) return false;
     if (f.type.length && !f.type.includes(p.wigType ?? "")) return false;
     if (f.lace.length && !f.lace.includes(p.laceType ?? "")) return false;

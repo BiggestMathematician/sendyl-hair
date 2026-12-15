@@ -7,7 +7,7 @@ import { NewsletterForm } from "./newsletter-form";
 const meta = {
   title: "Boutique/Blocs",
   component: BundleOffer,
-  args: { bundle: bundles[0], products: bundles[0].productIds.map((id) => getProductById(id)!) },
+  args: { bundle: bundles[0], products: bundles[0].productIds.map((id) => getProductById(id, "fr")!) },
 } satisfies Meta<typeof BundleOffer>;
 export default meta;
 type Story = StoryObj<typeof meta>;
