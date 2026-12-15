@@ -13,6 +13,23 @@ export interface Visual {
   tone: string;
 }
 
+export interface ColorOption {
+  name: string;
+  hex: string;
+  tone: string;
+}
+
+export interface Variant {
+  id: string;
+  sku: string;
+  color?: string;
+  lengthInches?: number;
+  price: number;
+  compareAtPrice?: number;
+  stock: number;
+}
+
+// Les champs prix, stock, couleur et longueur du produit sont dérivés de ses variantes
 export interface Product {
   id: string;
   slug: string;
@@ -42,6 +59,9 @@ export interface Product {
   featured?: boolean;
   complementary?: string[];
   publishedAt: string;
+  colors: ColorOption[];
+  lengths: number[];
+  variants: Variant[];
 }
 
 export interface Collection {
@@ -75,14 +95,6 @@ export interface PromoCode {
   description: string;
 }
 
-export interface ShippingMethod {
-  id: string;
-  name: string;
-  carrier: string;
-  delay: string;
-  price: number;
-}
-
 export interface Bundle {
   id: string;
   name: string;
@@ -92,6 +104,7 @@ export interface Bundle {
 
 export interface CartLine {
   productId: string;
+  variantId: string;
   quantity: number;
 }
 
@@ -110,7 +123,9 @@ export interface Address {
 
 export interface OrderLine {
   productId: string;
+  variantId: string;
   name: string;
+  variant: string;
   unitPrice: number;
   quantity: number;
 }
@@ -125,9 +140,12 @@ export interface Order {
   subtotal: number;
   discount: number;
   shipping: number;
+  exportDeduction: number;
+  vat: number;
   total: number;
   promoCode?: string;
   shippingMethod: string;
+  locale: "fr" | "en";
   address: Address;
   tracking?: { carrier: string; number: string; events: { date: string; label: string }[] };
   paymentRef: string;

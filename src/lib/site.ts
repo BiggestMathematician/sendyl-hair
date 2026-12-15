@@ -7,13 +7,6 @@ export const asset = (path: string) => `${basePath}${path}`;
 export const site = {
   name: "SENDYL Hair",
   tagline: "100% Premium Fiber Hair",
-  description:
-    "SENDYL Hair, perruques en fibre premium et soins capillaires. Des textures naturelles, une pose facile, une allure maîtrisée.",
   freeShippingThreshold: 120,
-  currency: "EUR",
-  locale: "fr-FR",
   social: { instagram: "#", tiktok: "#" },
 };
-
-export const formatPrice = (value: number) =>
-  new Intl.NumberFormat(site.locale, { style: "currency", currency: site.currency }).format(value);
