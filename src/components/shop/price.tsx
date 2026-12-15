@@ -7,17 +7,17 @@ export function Price({ price: value, compareAt, from, className }: { price: num
   const { t, price } = useI18n();
   const onSale = compareAt && compareAt > value;
   return (
-    <p className={cn("flex items-baseline gap-2 tabular-nums", className)}>
-      {from && <span>{t.shop.price.from}</span>}
+    <p className={cn("flex flex-wrap items-baseline gap-x-2 tabular-nums", from && "justify-end", className)}>
+      {from && <span className="w-full whitespace-nowrap text-right text-[0.75em] text-cocoa">{t.shop.price.from}</span>}
       {onSale ? (
         <>
           <span className="sr-only">{t.shop.price.sale}</span>
-          <span className="text-mocha-deep">{price(value)}</span>
+          <span className="whitespace-nowrap text-mocha-deep">{price(value)}</span>
           <span className="sr-only">{t.shop.price.instead}</span>
-          <s className="text-[0.85em] text-cocoa">{price(compareAt)}</s>
+          <s className="whitespace-nowrap text-[0.85em] text-cocoa">{price(compareAt)}</s>
         </>
       ) : (
-        <span>{price(value)}</span>
+        <span className="whitespace-nowrap">{price(value)}</span>
       )}
     </p>
   );
