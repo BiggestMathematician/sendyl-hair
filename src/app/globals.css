@@ -187,3 +187,11 @@ html[data-a11y-focus="true"] :focus-visible {
   from { opacity: 0; transform: translateY(28px); }
   to { opacity: 1; transform: none; }
 }
+
+.prose-luxe h2 { @apply mt-12 mb-4 text-3xl; }
+.prose-luxe h3 { @apply mt-8 mb-2 text-2xl; }
+.prose-luxe p, .prose-luxe li { @apply leading-relaxed text-cocoa; }
+.prose-luxe p + p { @apply mt-4; }
+.prose-luxe ul { @apply mt-3 list-disc space-y-2 pl-5; }
+.prose-luxe a { @apply text-espresso underline underline-offset-4; }
+.prose-luxe .todo { @apply bg-sand px-1.5 text-espresso; }
