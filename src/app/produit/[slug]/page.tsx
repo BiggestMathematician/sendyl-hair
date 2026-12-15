@@ -4,7 +4,7 @@ import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { ProductDetail } from "@/components/product/product-detail";
 import { JsonLd } from "@/components/seo/json-ld";
 import { collections, getProduct, products } from "@/data/catalog";
-import { asset, siteUrl } from "@/lib/site";
+import { siteUrl } from "@/lib/site";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => products.map((p) => ({ slug: p.slug }));
@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: PageProps<"/produit/[slug]">)
     title,
     description: p.description,
     alternates: { canonical: `/produit/${p.slug}/` },
-    openGraph: { title, description: p.description, images: [{ url: asset(`/textures/${p.visuals[0].src}.webp`), width: 800, height: 1000 }] },
+    openGraph: { title, description: p.description, images: [{ url: `/textures/${p.visuals[0].src}.webp`, width: 800, height: 1000 }] },
   };
 }
 

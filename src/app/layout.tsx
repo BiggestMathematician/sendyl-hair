@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   description: site.description,
   applicationName: site.name,
   alternates: { canonical: "/" },
-  openGraph: { type: "website", locale: "fr_FR", siteName: site.name, images: [{ url: asset("/og.jpg"), width: 1200, height: 630 }] },
+  openGraph: { type: "website", locale: "fr_FR", siteName: site.name, images: [{ url: "/og.jpg", width: 1200, height: 630 }] },
   twitter: { card: "summary_large_image" },
   icons: { icon: asset("/icon.png"), apple: asset("/apple-icon.png") },
   manifest: asset("/manifest.webmanifest"),
