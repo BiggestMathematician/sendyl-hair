@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -23,6 +25,9 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@storybook/addon-a11y": "^11.0.6",
+    "@storybook/addon-docs": "^11.0.6",
+    "@storybook/nextjs-vite": "^11.0.6",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
@@ -32,8 +37,10 @@
     "eslint-config-next": "16.5.1",
     "puppeteer-core": "^26.1.0",
     "shadcn": "^4.24.1",
+    "storybook": "^11.0.6",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vite": "^8.4.4"
   },
   "packageManager": "pnpm@10.27.0"
 }
