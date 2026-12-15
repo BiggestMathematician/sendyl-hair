@@ -4,10 +4,13 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/account/auth-forms";
 import { OrderCard } from "@/components/account/order-card";
+import { useI18n } from "@/i18n/context";
 import { useDb, useSession } from "@/stores/db";
 import type { Order } from "@/lib/types";
 
 export function Orders() {
+  const { t } = useI18n();
+  const o = t.account.orders;
   const customer = useSession();
   const orders = useDb((s) => s.orders);
   const [found, setFound] = useState<Order | null | undefined>();
@@ -17,7 +20,7 @@ export function Orders() {
     return mine.length ? (
       <ul className="space-y-6">{mine.map((o) => <li key={o.id}><OrderCard order={o} /></li>)}</ul>
     ) : (
-      <p className="text-cocoa">Aucune commande pour le moment.</p>
+      <p className="text-cocoa">{o.none}</p>
     );
   }
 
@@ -33,13 +36,13 @@ export function Orders() {
           setFound(orders.find((o) => o.number === n && o.email.toLowerCase() === email) ?? null);
         }}
       >
-        <h2 className="text-3xl">Suivre une commande</h2>
-        <TextField label="Numéro de commande" name="number" required placeholder="SH-1001" />
-        <TextField label="Adresse e-mail" name="email" type="email" required autoComplete="email" />
-        <Button type="submit" className="w-fit">Rechercher</Button>
+        <h2 className="text-3xl">{o.trackTitle}</h2>
+        <TextField label={o.number} name="number" required placeholder="SH-1001" />
+        <TextField label={t.account.fields.email} name="email" type="email" required autoComplete="email" />
+        <Button type="submit" className="w-fit">{o.search}</Button>
       </form>
       <div role="status" className="mt-8">
-        {found === null && <p className="text-destructive">Aucune commande ne correspond à ces informations.</p>}
+        {found === null && <p className="text-destructive">{o.notFound}</p>}
         {found && <OrderCard order={found} />}
       </div>
     </div>
