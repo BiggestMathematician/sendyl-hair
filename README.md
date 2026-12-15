@@ -1,36 +1,27 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SENDYL Hair
 
-## Getting Started
+Boutique en ligne de la marque SENDYL Hair : perruques en fibre premium et soins capillaires.
 
-First, run the development server:
+## Phase actuelle : démo statique
+
+Site Next.js exporté en statique avec un back-end simulé (localStorage) : catalogue, filtres, panier, codes promo, offres groupées, commande avec paiement Stripe simulé, comptes clientes, suivi de commande, e-mails transactionnels simulés et administration.
+
+- Démo : GitHub Pages (déployée par `.github/workflows/pages.yml`)
+- Storybook : `/storybook/` sur la même URL
+
+## Commandes
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm dev               # serveur de développement
+pnpm build             # export statique dans out/
+pnpm storybook         # bibliothèque de composants
+pnpm lint
+node scripts/bake-textures.mts   # précompile les textures soie Three.js
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Node 22 recommandé.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Architecture cible (production, VPS)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Next.js · Payload CMS (admin, collections) · PostgreSQL · Stripe (Checkout, webhooks, remboursements) · Resend (e-mails) · prestataire d'expédition (Boxtal ou Sendcloud).
+Les types de `src/lib/types.ts` préfigurent les collections Payload ; `src/stores/db.ts` est le back-end simulé à remplacer.
