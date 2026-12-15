@@ -5,7 +5,7 @@ import { asset } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { silkFragment, silkTones, silkVariants, silkVertex } from "@/components/three/silk-shader";
 
-// Fond « soie » : poster précompilé immédiat, puis shader Three.js chargé au repos, en pause hors écran
+// Fond « soie » : poster précompilé immédiat, puis shader Three.js à l’interaction, en pause hors écran
 export function SilkCanvas({ className }: { className?: string }) {
   const host = useRef<HTMLDivElement>(null);
   const [live, setLive] = useState(false);
@@ -16,9 +16,11 @@ export function SilkCanvas({ className }: { className?: string }) {
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
     if (!el || reduce || saveData) return;
 
+    let cancelled = false;
     let dispose = () => {};
     const start = async () => {
       const THREE = await import("three");
+      if (cancelled) return;
       THREE.ColorManagement.enabled = false;
       const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "low-power" });
       renderer.setPixelRatio(Math.min(devicePixelRatio, 1) * 0.75);
@@ -79,10 +81,16 @@ export function SilkCanvas({ className }: { className?: string }) {
       };
     };
 
-    const idle = "requestIdleCallback" in window ? requestIdleCallback(start, { timeout: 2500 }) : setTimeout(start, 1200);
+    // Démarre à la première interaction : aucun calcul GPU pour qui ne fait que passer
+    const events = ["pointermove", "pointerdown", "scroll", "keydown", "touchstart"] as const;
+    const trigger = () => {
+      events.forEach((e) => removeEventListener(e, trigger));
+      start();
+    };
+    events.forEach((e) => addEventListener(e, trigger, { once: true, passive: true }));
     return () => {
-      if ("cancelIdleCallback" in window) cancelIdleCallback(idle as number);
-      else clearTimeout(idle as number);
+      cancelled = true;
+      events.forEach((e) => removeEventListener(e, trigger));
       dispose();
     };
   }, []);
