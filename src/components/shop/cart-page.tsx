@@ -23,7 +23,7 @@ export function CartPage() {
   const totals = computeTotals(lines, catalog, promo);
 
   return (
-    <div className="container-luxe py-14 lg:py-20">
+    <div className="container-luxe min-h-svh py-14 lg:py-20">
       <h1 className="text-5xl">Votre panier</h1>
       {!mounted ? null : items.length === 0 ? (
         <div className="py-20 text-center">

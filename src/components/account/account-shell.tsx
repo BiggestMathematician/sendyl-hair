@@ -13,7 +13,7 @@ const links = [
   { href: "/compte/accessibilite/", label: "Accessibilité" },
 ];
 
-export function AccountShell({ title, children }: { title: string; children: React.ReactNode }) {
+export function AccountShell({ title, children, gate = true }: { title: string; children: React.ReactNode; gate?: boolean }) {
   const pathname = usePathname();
   const customer = useSession();
   const mounted = useMounted();
@@ -38,7 +38,7 @@ export function AccountShell({ title, children }: { title: string; children: Rea
           </ul>
         </nav>
       )}
-      <div className="mt-10">{mounted ? children : null}</div>
+      <div className="mt-10 min-h-svh">{mounted || !gate ? children : null}</div>
     </div>
   );
 }
