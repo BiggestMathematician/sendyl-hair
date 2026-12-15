@@ -1,3 +1,5 @@
+# Refuse les versions publiées depuis moins de 3 jours (attaques de la chaîne d'approvisionnement)
+minimumReleaseAge: 4320
 ignoredBuiltDependencies:
   - sharp
   - unrs-resolver
