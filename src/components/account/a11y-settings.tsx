@@ -3,7 +3,8 @@
 import { RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { usePrefs, type A11yPrefs } from "@/stores/prefs";
+import { defaultA11y, usePrefs, type A11yPrefs } from "@/stores/prefs";
+import { useMounted } from "@/hooks/use-mounted";
 import { cn } from "@/lib/utils";
 
 type BoolKey = "contrast" | "spacing" | "links" | "focus";
@@ -32,7 +33,10 @@ function Choice<T extends string>({ legend, value, options, onChange }: { legend
 }
 
 export function A11ySettings() {
-  const { a11y, setA11y, resetA11y } = usePrefs();
+  const stored = usePrefs();
+  const { setA11y, resetA11y } = stored;
+  // Rendu serveur avec les valeurs par défaut, puis préférences locales après hydratation
+  const a11y = useMounted() ? stored.a11y : defaultA11y;
   const set = <K extends keyof A11yPrefs>(k: K, v: A11yPrefs[K]) => setA11y({ [k]: v } as Partial<A11yPrefs>);
   return (
     <div className="grid gap-12 lg:grid-cols-[1fr_22rem]">

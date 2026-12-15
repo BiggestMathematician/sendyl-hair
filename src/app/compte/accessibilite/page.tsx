@@ -9,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <AccountShell title="Accessibilité"><A11ySettings /></AccountShell>;
+  return <AccountShell title="Accessibilité" gate={false}><A11ySettings /></AccountShell>;
 }
