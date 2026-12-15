@@ -7,6 +7,9 @@ updates:
       day: monday
       timezone: Europe/Paris
     open-pull-requests-limit: 10
+    # Quarantaine : une version publiée depuis moins de 3 jours n'est pas proposée
+    cooldown:
+      default-days: 3
     groups:
       # Les paquets Tailwind doivent rester à la même version
       tailwind:
