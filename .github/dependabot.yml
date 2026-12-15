@@ -8,6 +8,11 @@ updates:
       timezone: Europe/Paris
     open-pull-requests-limit: 10
     groups:
+      # Les paquets Tailwind doivent rester à la même version
+      tailwind:
+        patterns: ["tailwindcss", "@tailwindcss/*"]
+      storybook:
+        patterns: ["storybook", "@storybook/*"]
       minor-et-patch:
         update-types: [minor, patch]
 
