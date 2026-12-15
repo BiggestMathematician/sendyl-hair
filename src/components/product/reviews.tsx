@@ -11,29 +11,34 @@ import { Rating } from "@/components/shop/rating";
 import { reviews as seed } from "@/data/catalog";
 import { useDb } from "@/stores/db";
 import { useMounted } from "@/hooks/use-mounted";
+import { useI18n } from "@/i18n/context";
 import type { Product } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 export function ProductReviews({ product }: { product: Product }) {
+  const { t } = useI18n();
+  const r = t.product.reviews;
   const stored = useDb((s) => s.reviews);
   const addReview = useDb((s) => s.addReview);
-  const list = (useMounted() ? stored : seed).filter((r) => r.productId === product.id && r.status === "approved");
+  const list = (useMounted() ? stored : seed)
+    .filter((x) => x.productId === product.id && x.status === "approved")
+    .map((x) => (x.placeholder ? { ...x, title: r.placeholderTitle, body: r.placeholderBody, author: r.placeholderAuthor(x.author) } : x));
   const [open, setOpen] = useState(false);
   const [rating, setRating] = useState(5);
   const [sent, setSent] = useState(false);
   const id = useId();
-  const avg = list.length ? list.reduce((s, r) => s + r.rating, 0) / list.length : 0;
+  const avg = list.length ? list.reduce((s, x) => s + x.rating, 0) / list.length : 0;
 
   return (
     <section aria-labelledby="reviews" className="border-t border-linen py-20">
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
-          <p className="eyebrow">Avis clientes</p>
-          <h2 id="reviews" className="mt-3 text-4xl">Elles portent {product.name}</h2>
+          <p className="eyebrow">{r.eyebrow}</p>
+          <h2 id="reviews" className="mt-3 text-4xl">{r.title(product.name)}</h2>
           {list.length > 0 && <Rating value={avg} count={list.length} className="mt-3" />}
         </div>
         <Button variant="outline" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-controls={`${id}-form`}>
-          Donner mon avis
+          {r.write}
         </Button>
       </div>
 
@@ -50,40 +55,40 @@ export function ProductReviews({ product }: { product: Product }) {
           }}
         >
           <fieldset>
-            <legend className="text-sm">Votre note</legend>
+            <legend className="text-sm">{r.rating}</legend>
             <div className="mt-2 flex gap-1">
               {[1, 2, 3, 4, 5].map((n) => (
                 <label key={n} className="cursor-pointer">
                   <input type="radio" name="rating" value={n} checked={rating === n} onChange={() => setRating(n)} className="peer sr-only" />
                   <Star aria-hidden className={cn("size-7 text-gold-deep peer-focus-visible:outline-2", n <= rating && "fill-current")} strokeWidth={1.2} />
-                  <span className="sr-only">{n} étoile{n > 1 ? "s" : ""}</span>
+                  <span className="sr-only">{r.stars(n)}</span>
                 </label>
               ))}
             </div>
           </fieldset>
           <div className="grid gap-2">
-            <Label htmlFor={`${id}-author`}>Prénom et initiale</Label>
+            <Label htmlFor={`${id}-author`}>{r.author}</Label>
             <Input id={`${id}-author`} name="author" required autoComplete="given-name" />
           </div>
           <div className="grid gap-2">
-            <Label htmlFor={`${id}-title`}>Titre</Label>
+            <Label htmlFor={`${id}-title`}>{r.reviewTitle}</Label>
             <Input id={`${id}-title`} name="title" required />
           </div>
           <div className="grid gap-2">
-            <Label htmlFor={`${id}-body`}>Votre avis</Label>
+            <Label htmlFor={`${id}-body`}>{r.body}</Label>
             <Textarea id={`${id}-body`} name="body" required minLength={20} rows={4} />
           </div>
-          <p className="text-xs text-cocoa">Les avis sont vérifiés et modérés avant publication. L’ajout de photos sera disponible avec le back-office.</p>
-          <Button type="submit" className="w-fit">Envoyer mon avis</Button>
+          <p className="text-xs text-cocoa">{r.moderation}</p>
+          <Button type="submit" className="w-fit">{r.submit}</Button>
         </form>
       )}
-      <p role="status" className="mt-6 text-sm">{sent && "Merci ! Votre avis sera publié après modération."}</p>
+      <p role="status" className="mt-6 text-sm">{sent && r.thanks}</p>
 
       {list.length === 0 ? (
-        <p className="mt-6 text-cocoa">Aucun avis pour le moment. Soyez la première à partager votre expérience.</p>
+        <p className="mt-6 text-cocoa">{r.empty}</p>
       ) : (
         <ul className="mt-6 grid gap-4 md:grid-cols-3">
-          {list.map((r) => <li key={r.id}><ReviewCard review={r} /></li>)}
+          {list.map((x) => <li key={x.id}><ReviewCard review={x} /></li>)}
         </ul>
       )}
     </section>
