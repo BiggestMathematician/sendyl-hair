@@ -33,7 +33,7 @@ const variants = cva(
 )
 
 // cn fusionne les classes conflictuelles (ex. bordure) quand le style est utilisé hors <Button>
-const buttonVariants = (props?: VariantProps<typeof variants> & { className?: string }) => cn(variants(props))
+const buttonVariants = (props?: Parameters<typeof variants>[0]) => cn(variants(props))
 
 function Button({
   className,
@@ -44,7 +44,7 @@ function Button({
   return (
     <ButtonPrimitive
       data-slot="button"
-      className={buttonVariants({ variant, size, className })}
+      className={cn(variants({ variant, size, className }))}
       {...props}
     />
   )
