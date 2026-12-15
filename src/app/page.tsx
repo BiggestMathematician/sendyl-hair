@@ -32,7 +32,7 @@ export default function Home() {
       <section aria-labelledby="newsletter-title" className="container-luxe flex flex-col items-center py-20 text-center lg:py-28">
         <p className="eyebrow">Le cercle SENDYL</p>
         <h2 id="newsletter-title" className="mt-4 text-4xl sm:text-5xl">−10 % sur votre première commande</h2>
-        <p className="mt-4 max-w-md text-cocoa">Inscrivez-vous pour recevoir nos nouveautés en avant-première et des conseils d'entretien.</p>
+        <p className="mt-4 max-w-md text-cocoa">Inscrivez-vous pour recevoir nos nouveautés en avant-première et des conseils d’entretien.</p>
         <div className="mt-8 flex w-full justify-center"><NewsletterForm tone="light" /></div>
       </section>
     </>

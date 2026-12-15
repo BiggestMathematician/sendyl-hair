@@ -13,7 +13,7 @@ export function Footer() {
           <Brand className="mt-6 w-56 text-ivory" />
           <Brand shape="tagline" decorative className="mt-3 w-52 text-ivory/70" />
           <p className="mt-10 eyebrow text-gold">Le cercle SENDYL</p>
-          <p className="mt-2 max-w-sm text-sm text-ivory/80">Nouveautés en avant-première, conseils d'entretien et offres réservées.</p>
+          <p className="mt-2 max-w-sm text-sm text-ivory/80">Nouveautés en avant-première, conseils d’entretien et offres réservées.</p>
           <div className="mt-4"><NewsletterForm /></div>
         </div>
         <nav aria-label="Pied de page" className="grid grid-cols-2 gap-10 md:grid-cols-4">

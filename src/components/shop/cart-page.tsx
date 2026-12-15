@@ -45,7 +45,7 @@ export function CartPage() {
                       <div>
                         <h2 className="font-serif text-2xl">{product.name}</h2>
                         <p className="text-sm text-cocoa">{product.shortDescription}</p>
-                        <p className="mt-1 text-sm text-cocoa">{formatPrice(product.price)} l'unité</p>
+                        <p className="mt-1 text-sm text-cocoa">{formatPrice(product.price)} l’unité</p>
                       </div>
                       <p className="tabular-nums">{formatPrice(product.price * quantity)}</p>
                     </div>

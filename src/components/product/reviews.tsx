@@ -73,7 +73,7 @@ export function ProductReviews({ product }: { product: Product }) {
             <Label htmlFor={`${id}-body`}>Votre avis</Label>
             <Textarea id={`${id}-body`} name="body" required minLength={20} rows={4} />
           </div>
-          <p className="text-xs text-cocoa">Les avis sont vérifiés et modérés avant publication. L'ajout de photos sera disponible avec le back-office.</p>
+          <p className="text-xs text-cocoa">Les avis sont vérifiés et modérés avant publication. L’ajout de photos sera disponible avec le back-office.</p>
           <Button type="submit" className="w-fit">Envoyer mon avis</Button>
         </form>
       )}

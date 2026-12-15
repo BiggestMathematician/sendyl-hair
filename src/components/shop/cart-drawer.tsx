@@ -49,7 +49,7 @@ export function CartDrawer() {
           {totals.count > 0 && <FreeShippingMeter gap={totals.freeShippingGap} className="py-5" />}
           {items.length === 0 ? (
             <div className="py-16 text-center">
-              <p className="font-serif text-2xl">Rien pour l'instant</p>
+              <p className="font-serif text-2xl">Rien pour l’instant</p>
               <p className="mt-2 text-sm text-cocoa">Découvrez nos perruques signature.</p>
               <Link href="/perruques/" onClick={() => setOpen(false)} className={cn(buttonVariants({ variant: "outline" }), "mt-6")}>
                 Explorer la boutique
@@ -120,7 +120,7 @@ export function CartDrawer() {
                 <span className="tabular-nums">−{formatPrice(totals.bundleDiscount)}</span>
               </div>
             )}
-            <p className="text-xs text-cocoa">Livraison et codes promo calculés à l'étape suivante.</p>
+            <p className="text-xs text-cocoa">Livraison et codes promo calculés à l’étape suivante.</p>
             <Link href="/commande/" onClick={() => setOpen(false)} className={buttonVariants({ size: "lg" })}>
               <Lock aria-hidden /> Commander
             </Link>

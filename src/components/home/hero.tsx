@@ -12,7 +12,7 @@ export function Hero() {
         <Brand shape="mark" decorative className="w-28 text-gold sm:w-36" />
         <p className="eyebrow mt-8 text-gold">Perruques en fibre premium</p>
         <h1 id="hero-title" className="mt-5 max-w-4xl text-5xl leading-[1.02] sm:text-7xl lg:text-8xl">
-          L'allure, <em className="font-serif italic text-[#e8d3ad]">sans compromis</em>
+          L’allure, <em className="font-serif italic text-[#e8d3ad]">sans compromis</em>
         </h1>
         <p className="mt-6 max-w-xl text-base text-ivory/85 sm:text-lg">
           Des textures naturelles, un tombé maîtrisé et une pose facile. Trouvez la perruque qui vous ressemble.

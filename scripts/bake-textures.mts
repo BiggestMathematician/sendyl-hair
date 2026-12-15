@@ -40,7 +40,7 @@ await page.goto("http://bake.local/");
 await page.waitForFunction("window.ready === true");
 
 const save = async (name: string, w: number, h: number, tone: object, v: object, q = 0.8) => {
-  const data: string = await page.evaluate((w, h, t, v, q) => (window as any).bake(w, h, t, v, q), w, h, tone, v, q);
+  const data: string = await page.evaluate((w, h, t, v, q) => (window as unknown as { bake: (...a: unknown[]) => string }).bake(w, h, t, v, q), w, h, tone, v, q);
   fs.writeFileSync(path.join(out, `${name}.webp`), Buffer.from(data.split(",")[1], "base64"));
 };
 

@@ -30,7 +30,7 @@ export function BundleOffer({ bundle, products }: { bundle: Bundle; products: Pr
         <Button variant="gold" className="mt-5 w-full" onClick={() => products.forEach((p) => add(p.id))}>
           Ajouter le rituel au panier
         </Button>
-        <p className="mt-3 text-xs text-ivory/70">La remise s'applique automatiquement au panier.</p>
+        <p className="mt-3 text-xs text-ivory/70">La remise s’applique automatiquement au panier.</p>
       </div>
     </div>
   );

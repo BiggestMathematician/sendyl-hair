@@ -83,7 +83,7 @@ export function BuyBox({ product, rating }: { product: Product; rating?: { value
           </AccordionContent>
         </AccordionItem>
         <AccordionItem value="care">
-          <AccordionTrigger className="py-5 text-[0.78rem] uppercase tracking-[0.14em]">Conseils d'entretien</AccordionTrigger>
+          <AccordionTrigger className="py-5 text-[0.78rem] uppercase tracking-[0.14em]">Conseils d’entretien</AccordionTrigger>
           <AccordionContent>
             <ul className="list-disc space-y-2 pl-5 text-sm text-cocoa">
               {product.care.map((c) => <li key={c}>{c}</li>)}
@@ -94,7 +94,7 @@ export function BuyBox({ product, rating }: { product: Product; rating?: { value
           <AccordionTrigger className="py-5 text-[0.78rem] uppercase tracking-[0.14em]">Livraison & retours</AccordionTrigger>
           <AccordionContent className="space-y-2 text-sm text-cocoa">
             <p>Point relais 3 à 5 jours, domicile 2 à 3 jours, express 24 h. Expédition sous 24 h ouvrées.</p>
-            <p>Retours acceptés sous 14 jours pour les perruques non portées, dans leur emballage d'origine avec le filet de protection.</p>
+            <p>Retours acceptés sous 14 jours pour les perruques non portées, dans leur emballage d’origine avec le filet de protection.</p>
           </AccordionContent>
         </AccordionItem>
       </Accordion>

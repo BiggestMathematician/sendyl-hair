@@ -151,7 +151,7 @@ export function Checkout() {
             <p>
               Vous serez redirigée vers la page de paiement sécurisée <strong className="font-medium">Stripe</strong> (carte bancaire, Apple Pay, Google Pay).
               Aucune donnée bancaire ne transite par notre site.
-              <span className="mt-2 block text-cocoa">Démo : le paiement est simulé, aucune carte n'est demandée.</span>
+              <span className="mt-2 block text-cocoa">Démo : le paiement est simulé, aucune carte n’est demandée.</span>
             </p>
           </div>
           <p className="mt-5 text-xs text-cocoa">
