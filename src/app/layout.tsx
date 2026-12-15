@@ -35,10 +35,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a href="#contenu" className="sr-only z-50 bg-espresso px-4 py-3 text-ivory focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
           Aller au contenu
         </a>
-        <p className="bg-sand py-1.5 text-center text-[0.7rem] text-cocoa">
-          Version de démonstration · produits, prix et avis sont des contenus provisoires
+        <p className="bg-sand px-4 py-1.5 text-center text-[0.7rem] text-cocoa">
+          Démo<span className="max-sm:hidden"> · produits, prix et avis sont des contenus provisoires</span>
         </p>
-        <div className="bg-espresso py-2.5 text-center text-[0.7rem] uppercase tracking-[0.18em] text-ivory">
+        <div className="bg-espresso px-4 py-2.5 text-center text-[0.65rem] uppercase tracking-[0.12em] text-ivory sm:text-[0.7rem] sm:tracking-[0.18em]">
           Livraison offerte dès {site.freeShippingThreshold} € · Paiement sécurisé
         </div>
         <Header />
