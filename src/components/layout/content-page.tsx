@@ -21,3 +21,6 @@ export function ContentPage({ title, eyebrow, href, intro, children }: ContentPa
     </div>
   );
 }
+
+// Surligne les champs à compléter, notés entre crochets
+export const rich = (s: string) => s.split(/(\[[^\]]+\])/).map((p, i) => (p.startsWith("[") ? <span key={i} className="todo">{p}</span> : p));
