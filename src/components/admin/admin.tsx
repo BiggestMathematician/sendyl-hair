@@ -1,22 +1,23 @@
 "use client";
 
-import { useState } from "react";
-import { Eye, EyeOff, Plus } from "lucide-react";
+import { Fragment, useState } from "react";
+import { ChevronDown, Eye, EyeOff, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/account/auth-forms";
 import { Outbox } from "@/components/account/outbox";
-import { statusLabels } from "@/components/account/order-card";
-import { products as seed, collections, getProductById } from "@/data/catalog";
+import { finalize, getProductById, getProducts, variantLabel, visualsFor } from "@/data/catalog";
+import { zoneOf } from "@/data/shipping";
+import { useI18n } from "@/i18n/context";
 import { useDb } from "@/stores/db";
-import { formatPrice } from "@/lib/site";
-import type { OrderStatus, Product, PromoKind } from "@/lib/types";
+import type { Category, OrderStatus, PromoCode, PromoKind } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-const tabs = ["Tableau de bord", "Produits", "Commandes", "Clientes", "Avis", "Codes promo", "E-mails"] as const;
+const tabs = ["dashboard", "products", "orders", "customers", "reviews", "promos", "emails"] as const;
 type Tab = (typeof tabs)[number];
 
 const cell = "px-3 py-3 text-left align-middle";
 const numInput = "h-9 w-24 border border-input bg-transparent px-2 text-sm tabular-nums";
+const textInput = "h-9 w-full min-w-40 border border-input bg-transparent px-2 text-sm";
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
@@ -28,25 +29,27 @@ function Stat({ label, value }: { label: string; value: string }) {
 }
 
 function Dashboard() {
+  const { t, price } = useI18n();
+  const a = t.admin.dashboard;
   const { orders, customers, newsletter } = useDb();
   const paid = orders.filter((o) => o.status !== "remboursee" && o.status !== "annulee");
   const revenue = paid.reduce((s, o) => s + o.total, 0);
   const sold = new Map<string, number>();
   paid.forEach((o) => o.lines.forEach((l) => sold.set(l.name, (sold.get(l.name) ?? 0) + l.quantity)));
-  const top = [...sold].sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const top = [...sold].sort((x, y) => y[1] - x[1]).slice(0, 5);
   const max = top[0]?.[1] ?? 1;
   return (
     <div className="space-y-8">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Chiffre d'affaires" value={formatPrice(revenue)} />
-        <Stat label="Commandes" value={String(paid.length)} />
-        <Stat label="Panier moyen" value={formatPrice(paid.length ? revenue / paid.length : 0)} />
-        <Stat label="Clientes · Newsletter" value={`${customers.length} · ${newsletter.length}`} />
+        <Stat label={a.revenue} value={price(revenue)} />
+        <Stat label={a.orders} value={String(paid.length)} />
+        <Stat label={a.average} value={price(paid.length ? revenue / paid.length : 0)} />
+        <Stat label={a.audience} value={`${customers.length} · ${newsletter.length}`} />
       </div>
       <section className="bg-card p-6 ring-1 ring-linen">
-        <h2 className="font-serif text-2xl">Meilleures ventes</h2>
+        <h2 className="font-serif text-2xl">{a.bestSellers}</h2>
         {top.length === 0 ? (
-          <p className="mt-4 text-sm text-cocoa">Passez une commande test pour alimenter les statistiques.</p>
+          <p className="mt-4 text-sm text-cocoa">{a.empty}</p>
         ) : (
           <ul className="mt-5 space-y-3 text-sm">
             {top.map(([name, qty]) => (
@@ -64,76 +67,121 @@ function Dashboard() {
 }
 
 function Products() {
-  const { overrides, overrideProduct, customProducts, addProduct } = useDb();
+  const { locale, t, price } = useI18n();
+  const a = t.admin.products;
+  const { overrides, overrideProduct, overrideVariant, customProducts, addProduct } = useDb();
   const [adding, setAdding] = useState(false);
-  const all = [...seed, ...customProducts].map((p) => ({ ...p, ...overrides[p.id] }));
+  const [expanded, setExpanded] = useState<string>();
+  // Catalogue complet, produits masqués inclus, avec les modifications appliquées
+  const all = [...getProducts(locale), ...customProducts].map((p) => {
+    const { variants, hidden, ...patch } = overrides[p.id] ?? {};
+    return { ...finalize({ ...p, ...patch, variants: p.variants.map((v) => ({ ...v, ...variants?.[v.id] })) }, locale), hidden };
+  });
   return (
     <div>
       <Button size="sm" onClick={() => setAdding((v) => !v)} aria-expanded={adding}>
-        <Plus aria-hidden /> Ajouter un produit
+        <Plus aria-hidden /> {a.add}
       </Button>
       {adding && (
         <form
-          className="mt-6 grid gap-4 bg-card p-6 ring-1 ring-linen sm:grid-cols-3"
+          className="mt-6 grid gap-4 bg-card p-6 ring-1 ring-linen sm:grid-cols-2 lg:grid-cols-4"
           onSubmit={(e) => {
             e.preventDefault();
             const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
             const id = `x${Date.now().toString(36)}`;
-            const tone = collections.find((c) => c.slug === f.collection)?.tone ?? "sable";
-            const product: Product = {
-              id, slug: id, name: f.name, category: f.collection === "soins" ? "soin" : "perruque", collection: f.collection,
-              price: Number(f.price), shortDescription: f.short, description: f.short,
-              visuals: ["a", "b"].map((v, i) => ({ src: `${tone}-${v}`, alt: `Visuel provisoire ${f.name}, vue ${i + 1}`, tone })),
-              color: f.color || "—", colorHex: "#8a5f45", specs: [], care: [], stock: Number(f.stock), isNew: true, publishedAt: new Date().toISOString().slice(0, 10),
-            };
-            addProduct(product);
+            const category = f.category as Category;
+            const amount = Number(f.price);
+            const stock = Number(f.stock);
+            const tone = category === "soin" ? "sable" : "mocha";
+            addProduct(finalize({
+              id, slug: id, name: f.name, category, collection: category === "soin" ? "soins" : "", price: amount, shortDescription: "", description: "",
+              visuals: visualsFor({ name: f.name }, tone, 2, locale), color: "—", colorHex: "#8a5f45", specs: [], care: [], stock, isNew: true,
+              publishedAt: new Date().toISOString().slice(0, 10), colors: [], lengths: [], variants: [{ id: `${id}-std`, sku: `SH-${id.toUpperCase()}`, price: amount, stock }],
+            }, locale));
             setAdding(false);
           }}
         >
-          <TextField label="Nom" name="name" required />
-          <TextField label="Accroche" name="short" required placeholder="Lisse 22&quot; · Lace HD" />
+          <TextField label={a.name} name="name" required />
+          <TextField label={a.price} name="price" type="number" min={1} step="0.01" required />
+          <TextField label={a.stock} name="stock" type="number" min={0} required />
           <div className="grid gap-2">
-            <label htmlFor="new-collection" className="text-sm">Collection</label>
-            <select id="new-collection" name="collection" className="h-11 border border-input bg-transparent px-3 text-sm">
-              {collections.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
-              <option value="soins">Soins</option>
+            <label htmlFor="new-category" className="text-sm">{a.category}</label>
+            <select id="new-category" name="category" className="h-11 border border-input bg-transparent px-3 text-sm">
+              {(["perruque", "soin"] as const).map((c) => <option key={c} value={c}>{a.categories[c]}</option>)}
             </select>
           </div>
-          <TextField label="Prix (€)" name="price" type="number" min={1} step="0.01" required />
-          <TextField label="Stock" name="stock" type="number" min={0} required />
-          <TextField label="Couleur" name="color" />
-          <p className="text-xs text-cocoa sm:col-span-3">Photos et vidéos : téléversement via la médiathèque Payload en production.</p>
-          <Button type="submit" className="w-fit">Créer le produit</Button>
+          <p className="text-xs text-cocoa sm:col-span-2 lg:col-span-4">{a.media}</p>
+          <Button type="submit" className="w-fit">{a.create}</Button>
         </form>
       )}
       <div className="mt-6 overflow-x-auto bg-card ring-1 ring-linen">
-        <table className="w-full min-w-[44rem] text-sm">
-          <caption className="sr-only">Produits du catalogue</caption>
+        <table className="w-full min-w-[52rem] text-sm">
+          <caption className="sr-only">{a.caption}</caption>
           <thead className="border-b border-linen text-[0.68rem] uppercase tracking-[0.14em] text-cocoa">
-            <tr><th className={cell}>Produit</th><th className={cell}>Prix</th><th className={cell}>Prix barré</th><th className={cell}>Stock</th><th className={cell}>Visible</th></tr>
+            <tr><th className={cell}>{a.product}</th><th className={cell}>{a.priceCol}</th><th className={cell}>{a.stock}</th><th className={cell}>{a.variants}</th><th className={cell}>{a.visible}</th></tr>
           </thead>
           <tbody className="divide-y divide-linen">
             {all.map((p) => (
-              <tr key={p.id} className={cn(p.hidden && "opacity-50")}>
-                <th scope="row" className={cn(cell, "font-normal")}>
-                  <span className="block font-medium">{p.name}</span>
-                  <span className="text-xs text-cocoa">{p.shortDescription}</span>
-                </th>
-                <td className={cell}>
-                  <input aria-label={`Prix de ${p.name}`} type="number" min={1} step="0.01" defaultValue={p.price} onBlur={(e) => overrideProduct(p.id, { price: Number(e.target.value) })} className={numInput} />
-                </td>
-                <td className={cell}>
-                  <input aria-label={`Prix barré de ${p.name}`} type="number" min={0} step="0.01" defaultValue={p.compareAtPrice ?? ""} placeholder="—" onBlur={(e) => overrideProduct(p.id, { compareAtPrice: Number(e.target.value) || undefined })} className={numInput} />
-                </td>
-                <td className={cell}>
-                  <input aria-label={`Stock de ${p.name}`} type="number" min={0} defaultValue={p.stock} onBlur={(e) => overrideProduct(p.id, { stock: Number(e.target.value) })} className={numInput} />
-                </td>
-                <td className={cell}>
-                  <button type="button" onClick={() => overrideProduct(p.id, { hidden: !p.hidden })} aria-label={`${p.hidden ? "Afficher" : "Masquer"} ${p.name}`} className="grid size-9 place-items-center hover:bg-sand">
-                    {p.hidden ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
-                  </button>
-                </td>
-              </tr>
+              <Fragment key={p.id}>
+                <tr className={cn(p.hidden && "opacity-50")}>
+                  <th scope="row" className={cn(cell, "space-y-1.5 font-normal")}>
+                    <input aria-label={a.nameOf(p.name)} defaultValue={p.name} onBlur={(e) => e.target.value !== p.name && overrideProduct(p.id, { name: e.target.value })} className={cn(textInput, "font-medium")} />
+                    <input aria-label={a.shortOf(p.name)} defaultValue={p.shortDescription} onBlur={(e) => e.target.value !== p.shortDescription && overrideProduct(p.id, { shortDescription: e.target.value })} className={cn(textInput, "text-xs text-cocoa")} />
+                  </th>
+                  <td className={cn(cell, "tabular-nums")}>{p.variants.length > 1 ? a.from(price(p.price)) : price(p.price)}</td>
+                  <td className={cn(cell, "tabular-nums")}>{p.stock}</td>
+                  <td className={cell}>
+                    <button
+                      type="button"
+                      aria-expanded={expanded === p.id}
+                      aria-controls={`variants-${p.id}`}
+                      onClick={() => setExpanded(expanded === p.id ? undefined : p.id)}
+                      className="inline-flex items-center gap-1.5 whitespace-nowrap px-2 py-1.5 hover:bg-sand"
+                    >
+                      {a.toggleVariants(p.variants.length)}
+                      <ChevronDown aria-hidden className={cn("size-3.5 transition", expanded === p.id && "rotate-180")} />
+                    </button>
+                  </td>
+                  <td className={cell}>
+                    <button type="button" onClick={() => overrideProduct(p.id, { hidden: !p.hidden })} aria-label={p.hidden ? a.show(p.name) : a.hide(p.name)} className="grid size-9 place-items-center hover:bg-sand">
+                      {p.hidden ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
+                    </button>
+                  </td>
+                </tr>
+                {expanded === p.id && (
+                  <tr id={`variants-${p.id}`}>
+                    <td colSpan={5} className="bg-ivory px-3 py-4">
+                      <table className="w-full text-sm">
+                        <caption className="sr-only">{a.variantsOf(p.name)}</caption>
+                        <thead className="text-[0.65rem] uppercase tracking-[0.14em] text-cocoa">
+                          <tr><th className={cell}>{a.sku}</th><th className={cell}>{a.color}</th><th className={cell}>{a.length}</th><th className={cell}>{a.priceCol}</th><th className={cell}>{a.compareAt}</th><th className={cell}>{a.stock}</th></tr>
+                        </thead>
+                        <tbody className="divide-y divide-linen">
+                          {p.variants.map((v) => {
+                            const label = [p.name, variantLabel(p, v)].filter(Boolean).join(" · ");
+                            return (
+                              <tr key={v.id}>
+                                <th scope="row" className={cn(cell, "font-mono text-xs font-normal")}>{v.sku}</th>
+                                <td className={cell}>{p.colors.find((c) => c.tone === v.color)?.name ?? "—"}</td>
+                                <td className={cn(cell, "tabular-nums")}>{v.lengthInches ? `${v.lengthInches}"` : "—"}</td>
+                                <td className={cell}>
+                                  <input aria-label={a.priceOf(label)} type="number" min={1} step="0.01" defaultValue={v.price} onBlur={(e) => overrideVariant(p.id, v.id, { price: Number(e.target.value) })} className={numInput} />
+                                </td>
+                                <td className={cell}>
+                                  <input aria-label={a.compareAtOf(label)} type="number" min={0} step="0.01" defaultValue={v.compareAtPrice ?? ""} placeholder="—" onBlur={(e) => overrideVariant(p.id, v.id, { compareAtPrice: Number(e.target.value) || undefined })} className={numInput} />
+                                </td>
+                                <td className={cell}>
+                                  <input aria-label={a.stockOf(label)} type="number" min={0} defaultValue={v.stock} onBlur={(e) => overrideVariant(p.id, v.id, { stock: Number(e.target.value) })} className={numInput} />
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </td>
+                  </tr>
+                )}
+              </Fragment>
             ))}
           </tbody>
         </table>
@@ -143,27 +191,42 @@ function Products() {
 }
 
 function Orders() {
+  const { locale, t, price, date } = useI18n();
+  const a = t.admin.orders;
   const { orders, setOrderStatus } = useDb();
-  if (!orders.length) return <p className="text-cocoa">Aucune commande. Passez une commande test depuis la boutique.</p>;
+  if (!orders.length) return <p className="text-cocoa">{a.empty}</p>;
+  const region = new Intl.DisplayNames([locale], { type: "region" });
   return (
     <div className="overflow-x-auto bg-card ring-1 ring-linen">
-      <table className="w-full min-w-[48rem] text-sm">
-        <caption className="sr-only">Commandes</caption>
+      <table className="w-full min-w-[64rem] text-sm">
+        <caption className="sr-only">{a.caption}</caption>
         <thead className="border-b border-linen text-[0.68rem] uppercase tracking-[0.14em] text-cocoa">
-          <tr><th className={cell}>Commande</th><th className={cell}>Cliente</th><th className={cell}>Total</th><th className={cell}>Statut</th><th className={cell}>Suivi</th></tr>
+          <tr>
+            <th className={cell}>{a.order}</th><th className={cell}>{a.customer}</th><th className={cell}>{a.items}</th><th className={cell}>{a.destination}</th>
+            <th className={cell}>{a.total}</th><th className={cell}>{a.status}</th><th className={cell}>{a.tracking}</th>
+          </tr>
         </thead>
         <tbody className="divide-y divide-linen">
           {orders.map((o) => (
             <tr key={o.id}>
               <th scope="row" className={cn(cell, "font-medium")}>
                 {o.number}
-                <span className="block text-xs font-normal text-cocoa">{new Date(o.createdAt).toLocaleDateString("fr-FR")}</span>
+                <span className="block text-xs font-normal text-cocoa">{date(o.createdAt, { dateStyle: "short" })}</span>
               </th>
               <td className={cell}>{o.address.firstName} {o.address.lastName}<span className="block text-xs text-cocoa">{o.email}</span></td>
-              <td className={cn(cell, "tabular-nums")}>{formatPrice(o.total)}</td>
+              <td className={cn(cell, "text-xs")}>
+                <ul className="space-y-1">
+                  {o.lines.map((l) => <li key={l.variantId}>{l.quantity} × {l.name}{l.variant && <span className="text-cocoa"> · {l.variant}</span>}</li>)}
+                </ul>
+              </td>
+              <td className={cell}>{region.of(o.address.country)}<span className="block text-xs text-cocoa">{a.zones[zoneOf(o.address.country).id]}</span></td>
+              <td className={cn(cell, "tabular-nums")}>
+                {price(o.total)}
+                <span className="block text-xs text-cocoa">{o.exportDeduction > 0 ? a.export(price(o.exportDeduction)) : a.vat(price(o.vat))}</span>
+              </td>
               <td className={cell}>
-                <select aria-label={`Statut de ${o.number}`} value={o.status} onChange={(e) => setOrderStatus(o.id, e.target.value as OrderStatus)} className="h-9 border border-input bg-transparent px-2">
-                  {Object.entries(statusLabels).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+                <select aria-label={a.statusOf(o.number)} value={o.status} onChange={(e) => setOrderStatus(o.id, e.target.value as OrderStatus, { m: t.emails, locale })} className="h-9 border border-input bg-transparent px-2">
+                  {(Object.keys(a.statuses) as OrderStatus[]).map((k) => <option key={k} value={k}>{a.statuses[k]}</option>)}
                 </select>
               </td>
               <td className={cn(cell, "text-xs")}>{o.tracking ? `${o.tracking.carrier} ${o.tracking.number}` : "—"}</td>
@@ -176,14 +239,15 @@ function Orders() {
 }
 
 function Customers() {
+  const { t } = useI18n();
   const { customers, orders } = useDb();
-  if (!customers.length) return <p className="text-cocoa">Aucune cliente inscrite pour le moment.</p>;
+  if (!customers.length) return <p className="text-cocoa">{t.admin.customers.empty}</p>;
   return (
     <ul className="divide-y divide-linen bg-card ring-1 ring-linen">
       {customers.map((c) => (
         <li key={c.id} className="flex flex-wrap justify-between gap-2 p-4 text-sm">
           <span><strong className="font-medium">{c.firstName} {c.lastName}</strong> · {c.email}</span>
-          <span className="text-cocoa">{orders.filter((o) => o.email === c.email).length} commande(s) · newsletter {c.newsletter ? "oui" : "non"}</span>
+          <span className="text-cocoa">{t.admin.customers.summary(orders.filter((o) => o.email === c.email).length, c.newsletter)}</span>
         </li>
       ))}
     </ul>
@@ -191,19 +255,22 @@ function Customers() {
 }
 
 function Reviews() {
+  const { locale, t } = useI18n();
+  const a = t.admin.reviews;
+  const pr = t.product.reviews;
   const { reviews, moderateReview } = useDb();
   return (
     <ul className="space-y-3">
       {reviews.map((r) => (
         <li key={r.id} className="flex flex-wrap items-start justify-between gap-4 bg-card p-5 text-sm ring-1 ring-linen">
           <div className="max-w-xl">
-            <p className="font-medium">{r.title} · {r.rating}/5 · {getProductById(r.productId)?.name}</p>
-            <p className="mt-1 text-cocoa">{r.body}</p>
-            <p className="mt-1 text-xs text-cocoa">{r.author} · {r.status === "approved" ? "Publié" : r.status === "pending" ? "En attente" : "Refusé"}</p>
+            <p className="font-medium">{r.placeholder ? pr.placeholderTitle : r.title} · {r.rating}/5 · {getProductById(r.productId, locale)?.name}</p>
+            <p className="mt-1 text-cocoa">{r.placeholder ? pr.placeholderBody : r.body}</p>
+            <p className="mt-1 text-xs text-cocoa">{r.placeholder ? pr.placeholderAuthor(r.author) : r.author} · {a.statuses[r.status]}</p>
           </div>
           <div className="flex gap-2">
-            <Button size="sm" variant="outline" disabled={r.status === "approved"} onClick={() => moderateReview(r.id, "approved")}>Publier</Button>
-            <Button size="sm" variant="ghost" disabled={r.status === "rejected"} onClick={() => moderateReview(r.id, "rejected")}>Refuser</Button>
+            <Button size="sm" variant="outline" disabled={r.status === "approved"} onClick={() => moderateReview(r.id, "approved")}>{a.publish}</Button>
+            <Button size="sm" variant="ghost" disabled={r.status === "rejected"} onClick={() => moderateReview(r.id, "rejected")}>{a.reject}</Button>
           </div>
         </li>
       ))}
@@ -212,15 +279,20 @@ function Reviews() {
 }
 
 function Promos() {
+  const { t, price } = useI18n();
+  const a = t.admin.promos;
   const { promos, upsertPromo } = useDb();
+  // Description affichée dans la langue de l'interface, déduite du type et de la valeur
+  const describe = ({ kind, value, minSubtotal }: Pick<PromoCode, "kind" | "value" | "minSubtotal">) =>
+    [kind === "percent" ? a.percent(value) : kind === "fixed" ? a.fixed(price(value)) : a.kinds[kind], minSubtotal && a.minimum(price(minSubtotal))].filter(Boolean).join(" · ");
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_22rem]">
       <ul className="divide-y divide-linen bg-card ring-1 ring-linen">
         {promos.map((p) => (
           <li key={p.code} className="flex items-center justify-between gap-4 p-4 text-sm">
-            <span><strong className="font-medium">{p.code}</strong> · {p.description}</span>
+            <span><strong className="font-medium">{p.code}</strong> · {describe(p)}</span>
             <Button size="sm" variant={p.active ? "outline" : "secondary"} onClick={() => upsertPromo({ ...p, active: !p.active })}>
-              {p.active ? "Désactiver" : "Activer"}
+              {p.active ? a.deactivate : a.activate}
             </Button>
           </li>
         ))}
@@ -230,61 +302,56 @@ function Promos() {
         onSubmit={(e) => {
           e.preventDefault();
           const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
-          const kind = f.kind as PromoKind;
-          const value = Number(f.value || 0);
-          upsertPromo({
-            code: f.code.trim().toUpperCase(), kind, value, active: true, minSubtotal: Number(f.min) || undefined,
-            description: kind === "percent" ? `−${value} %` : kind === "fixed" ? `−${value} €` : "Livraison offerte",
-          });
+          const promo = { kind: f.kind as PromoKind, value: Number(f.value || 0), minSubtotal: Number(f.min) || undefined };
+          upsertPromo({ ...promo, code: f.code.trim().toUpperCase(), active: true, description: describe(promo) });
           e.currentTarget.reset();
         }}
       >
-        <h2 className="font-serif text-2xl">Nouveau code</h2>
-        <TextField label="Code" name="code" required />
+        <h2 className="font-serif text-2xl">{a.newCode}</h2>
+        <TextField label={a.code} name="code" required />
         <div className="grid gap-2">
-          <label htmlFor="promo-kind" className="text-sm">Type de remise</label>
+          <label htmlFor="promo-kind" className="text-sm">{a.kind}</label>
           <select id="promo-kind" name="kind" className="h-11 border border-input bg-transparent px-3 text-sm">
-            <option value="percent">Pourcentage</option>
-            <option value="fixed">Montant fixe</option>
-            <option value="free-shipping">Livraison offerte</option>
+            {(Object.keys(a.kinds) as PromoKind[]).map((k) => <option key={k} value={k}>{a.kinds[k]}</option>)}
           </select>
         </div>
-        <TextField label="Valeur" name="value" type="number" min={0} />
-        <TextField label="Montant minimum (€)" name="min" type="number" min={0} />
-        <Button type="submit">Créer le code</Button>
+        <TextField label={a.value} name="value" type="number" min={0} />
+        <TextField label={a.min} name="min" type="number" min={0} />
+        <Button type="submit">{a.create}</Button>
       </form>
     </div>
   );
 }
 
 const panels: Record<Tab, () => React.ReactNode> = {
-  "Tableau de bord": Dashboard,
-  Produits: Products,
-  Commandes: Orders,
-  Clientes: Customers,
-  Avis: Reviews,
-  "Codes promo": Promos,
-  "E-mails": () => <Outbox />,
+  dashboard: Dashboard,
+  products: Products,
+  orders: Orders,
+  customers: Customers,
+  reviews: Reviews,
+  promos: Promos,
+  emails: () => <Outbox />,
 };
 
 export function Admin() {
-  const [tab, setTab] = useState<Tab>("Tableau de bord");
+  const { t } = useI18n();
+  const [tab, setTab] = useState<Tab>("dashboard");
   const Panel = panels[tab];
   return (
     <div>
-      <div role="tablist" aria-label="Sections de l'administration" className="flex gap-1 overflow-x-auto border-b border-linen">
-        {tabs.map((t) => (
+      <div role="tablist" aria-label={t.admin.tabsLabel} className="flex gap-1 overflow-x-auto border-b border-linen">
+        {tabs.map((k) => (
           <button
-            key={t}
+            key={k}
             type="button"
             role="tab"
-            id={`tab-${t}`}
-            aria-selected={tab === t}
+            id={`tab-${k}`}
+            aria-selected={tab === k}
             aria-controls="admin-panel"
-            onClick={() => setTab(t)}
-            className={cn("-mb-px whitespace-nowrap border-b-2 px-4 py-3 text-[0.75rem] uppercase tracking-[0.14em]", tab === t ? "border-espresso" : "border-transparent text-cocoa")}
+            onClick={() => setTab(k)}
+            className={cn("-mb-px whitespace-nowrap border-b-2 px-4 py-3 text-[0.75rem] uppercase tracking-[0.14em]", tab === k ? "border-espresso" : "border-transparent text-cocoa")}
           >
-            {t}
+            {t.admin.tabs[k]}
           </button>
         ))}
       </div>
