@@ -1,11 +1,15 @@
-import Link from "next/link";
+"use client";
+
+import Link from "@/i18n/link";
 import { JsonLd } from "@/components/seo/json-ld";
+import { useI18n } from "@/i18n/context";
 import { siteUrl } from "@/lib/site";
 
 export function Breadcrumbs({ items }: { items: { href: string; label: string }[] }) {
-  const all = [{ href: "/", label: "Accueil" }, ...items];
+  const { t, href } = useI18n();
+  const all = [{ href: "/", label: t.home.layout.breadcrumbs.home }, ...items];
   return (
-    <nav aria-label="Fil d'Ariane" className="text-xs text-cocoa">
+    <nav aria-label={t.home.layout.breadcrumbs.label} className="text-xs text-cocoa">
       <ol className="flex flex-wrap items-center gap-2">
         {all.map((item, i) => (
           <li key={item.href} className="flex items-center gap-2">
@@ -22,7 +26,7 @@ export function Breadcrumbs({ items }: { items: { href: string; label: string }[
         data={{
           "@context": "https://schema.org",
           "@type": "BreadcrumbList",
-          itemListElement: all.map((item, i) => ({ "@type": "ListItem", position: i + 1, name: item.label, item: `${siteUrl}${item.href}` })),
+          itemListElement: all.map((item, i) => ({ "@type": "ListItem", position: i + 1, name: item.label, item: `${siteUrl}${href(item.href)}` })),
         }}
       />
     </nav>

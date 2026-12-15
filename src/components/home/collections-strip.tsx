@@ -1,12 +1,13 @@
-import Link from "next/link";
-import { collections } from "@/data/catalog";
+import Link from "@/i18n/link";
 import { asset } from "@/lib/site";
 import { SectionHeading } from "@/components/shop/section-heading";
+import type { Dictionary } from "@/i18n/fr";
+import type { Collection } from "@/lib/types";
 
-export function CollectionsStrip() {
+export function CollectionsStrip({ t, collections }: { t: Dictionary["home"]; collections: Collection[] }) {
   return (
     <section aria-labelledby="collections-title" className="container-luxe py-20 lg:py-28">
-      <SectionHeading id="collections-title" eyebrow="Collections" title="Choisissez votre texture" href="/perruques/" cta="Toutes les perruques" />
+      <SectionHeading id="collections-title" eyebrow={t.collections.eyebrow} title={t.collections.title} href="/perruques/" cta={t.collections.cta} />
       <ul className="mt-12 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-5">
         {collections.map((c, i) => (
           <li key={c.slug} className={i === 0 ? "col-span-2 md:col-span-1" : undefined}>
