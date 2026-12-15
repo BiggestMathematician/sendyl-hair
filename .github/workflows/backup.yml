@@ -1,0 +1,40 @@
+name: Sauvegarde PostgreSQL
+
+# Export SQL chiffré, écrasé à chaque passage ; actif une fois le VPS en place (variable BACKUP_ENABLED)
+on:
+  schedule:
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dump:
+    if: vars.BACKUP_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Préparer SSH
+        env:
+          SSH_KEY: ${{ secrets.BACKUP_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+      - run: sudo apt-get install -y --no-install-recommends age
+      # Le dump ne transite qu'en flux chiffré : jamais en clair sur le disque du runner
+      - name: Exporter et chiffrer
+        env:
+          HOST: ${{ secrets.VPS_HOST }}
+          AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+        run: |
+          set -o pipefail
+          ssh "backup@$HOST" 'sudo /usr/local/bin/sendyl-pgdump' | age -r "$AGE_RECIPIENT" > pgsql-latest.sql.gz.age
+          test -s pgsql-latest.sql.gz.age
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pgsql-latest
+          path: pgsql-latest.sql.gz.age
+          overwrite: true
+          retention-days: 7
