@@ -1,0 +1,24 @@
+import { Meta, ColorPalette, ColorItem, Typeset } from "@storybook/addon-docs/blocks";
+
+<Meta title="Fondations/Design tokens" />
+
+# SENDYL Hair · Design tokens
+
+Luxe accessible, féminin et minimaliste. Pas de rose : des tons naturels, du mocha et de l'or en finition.
+
+## Couleurs
+
+<ColorPalette>
+  <ColorItem title="Ivoire / Sable / Lin" subtitle="Fonds et surfaces" colors={{ ivory: "#faf6f0", sand: "#f1e8dc", linen: "#e6d8c6" }} />
+  <ColorItem title="Mocha" subtitle="Décor, grands titres (mocha) · texte et boutons (mocha-deep, AA)" colors={{ mocha: "#a47864", "mocha-deep": "#7d5a45" }} />
+  <ColorItem title="Cacao / Espresso" subtitle="Texte secondaire (6,5:1) · texte principal (15:1)" colors={{ cocoa: "#6b5444", espresso: "#2b1e17" }} />
+  <ColorItem title="Or" subtitle="Détails sur fond sombre (gold) · texte or sur fond clair (gold-deep, AA)" colors={{ gold: "#c9a86a", "gold-deep": "#86672f" }} />
+</ColorPalette>
+
+## Typographie
+
+Titres : **Cormorant Garamond**, élégante et raffinée. Textes et informations commerciales : **Jost**, géométrique, en écho à la baseline du logo.
+Mode accessibilité : **Atkinson Hyperlegible**, chargée uniquement à la demande.
+
+<Typeset fontFamily="var(--font-display)" fontSizes={[64, 48, 32, 24]} sampleText="L'allure, sans compromis" />
+<Typeset fontFamily="var(--font-body)" fontSizes={[18, 16, 14, 12]} sampleText="Perruques en fibre premium, livraison offerte dès 120 €" />
