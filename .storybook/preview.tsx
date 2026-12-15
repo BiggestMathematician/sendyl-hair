@@ -4,11 +4,14 @@ import addonDocs from "@storybook/addon-docs";
 import { fontVariables } from "../src/lib/fonts";
 import "../src/app/globals.css";
 
+// Polices sur <html> : couvre les pages de docs et les contenus en portail (tiroirs, modales)
+document.documentElement.classList.add(...fontVariables.split(" "));
+
 export default definePreview({
   addons: [addonA11y(), addonDocs()],
   decorators: [
     (Story) => (
-      <div className={`${fontVariables} bg-background p-6 font-sans text-foreground`}>
+      <div className="bg-background p-6 font-sans text-foreground">
         <Story />
       </div>
     ),
