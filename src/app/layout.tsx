@@ -1,16 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Atkinson_Hyperlegible, Cormorant_Garamond, Jost } from "next/font/google";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { A11yApplier } from "@/components/layout/a11y-applier";
 import { CartDrawer } from "@/components/shop/cart-drawer";
 import { JsonLd } from "@/components/seo/json-ld";
 import { asset, site, siteUrl } from "@/lib/site";
+import { fontVariables } from "@/lib/fonts";
 import "./globals.css";
-
-const display = Cormorant_Garamond({ variable: "--font-display", subsets: ["latin"], weight: ["400", "500"], style: ["normal", "italic"], display: "swap" });
-const body = Jost({ variable: "--font-body", subsets: ["latin"], display: "swap" });
-const legible = Atkinson_Hyperlegible({ variable: "--font-legible", subsets: ["latin"], weight: ["400", "700"], preload: false, display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -31,7 +27,7 @@ const a11yBoot = `try{var p=JSON.parse(localStorage.getItem("sendyl-prefs")||"{}
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr" className={`${display.variable} ${body.variable} ${legible.variable}`} suppressHydrationWarning>
+    <html lang="fr" className={fontVariables} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: a11yBoot }} />
       </head>
