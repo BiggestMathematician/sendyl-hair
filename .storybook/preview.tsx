@@ -2,6 +2,7 @@ import { definePreview } from "@storybook/nextjs-vite";
 import addonA11y from "@storybook/addon-a11y";
 import addonDocs from "@storybook/addon-docs";
 import { fontVariables } from "../src/lib/fonts";
+import { ProviderFr } from "../src/i18n/provider-fr";
 import "../src/app/globals.css";
 
 // Polices sur <html> : couvre les pages de docs et les contenus en portail (tiroirs, modales)
@@ -11,9 +12,11 @@ export default definePreview({
   addons: [addonA11y(), addonDocs()],
   decorators: [
     (Story) => (
-      <div className="bg-background p-6 font-sans text-foreground">
-        <Story />
-      </div>
+      <ProviderFr>
+        <div className="bg-background p-6 font-sans text-foreground">
+          <Story />
+        </div>
+      </ProviderFr>
     ),
   ],
   parameters: {
