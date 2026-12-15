@@ -10,17 +10,17 @@ interface ProductVisualProps {
   index?: number;
   priority?: boolean;
   className?: string;
-  sizes?: string;
+  alt?: string;
 }
 
 // Visuel provisoire : texture soie précompilée + illustration de marque, en attendant les photos
-export function ProductVisual({ visual, index = 0, priority, className }: ProductVisualProps) {
+export function ProductVisual({ visual, index = 0, priority, className, alt }: ProductVisualProps) {
   const isPhoto = visual.src.includes("/") || visual.src.startsWith("http");
   return (
     <div className={cn("relative aspect-[4/5] overflow-hidden bg-sand", className)}>
       <img
         src={isPhoto ? visual.src : asset(`/textures/${visual.src}.webp`)}
-        alt={visual.alt}
+        alt={alt ?? visual.alt}
         width={800}
         height={1000}
         loading={priority ? "eager" : "lazy"}

@@ -4,6 +4,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { promoCodes as seedPromos, reviews as seedReviews, shippingMethods } from "@/data/catalog";
+import { formatPrice } from "@/lib/site";
 import type { Customer, Order, OrderStatus, Product, PromoCode, Review } from "@/lib/types";
 
 export interface OutboxEmail {
@@ -59,7 +60,7 @@ const statusMail: Partial<Record<OrderStatus, (o: Order) => [string, string]>> =
   "en-preparation": (o) => [`Commande ${o.number} en préparation`, "Votre commande est en cours de préparation dans notre atelier."],
   expediee: (o) => [`Commande ${o.number} expédiée`, `Votre colis est en route avec ${o.tracking?.carrier}. Suivi : ${o.tracking?.number}.`],
   livree: (o) => [`Commande ${o.number} livrée`, "Votre colis a été livré. Nous espérons que votre perruque vous plaît !"],
-  remboursee: (o) => [`Remboursement de la commande ${o.number}`, `Un remboursement de ${o.total.toFixed(2)} € a été émis via Stripe.`],
+  remboursee: (o) => [`Remboursement de la commande ${o.number}`, `Un remboursement de ${formatPrice(o.total)} a été émis via Stripe.`],
 };
 
 export const useDb = create<DbState>()(
@@ -142,7 +143,7 @@ export const useDb = create<DbState>()(
             orders: [order, ...s.orders],
             overrides,
             outbox: [
-              mail(order.email, `Paiement confirmé — ${order.number}`, `Paiement de ${order.total.toFixed(2)} € reçu (réf. ${order.paymentRef}).`),
+              mail(order.email, `Paiement confirmé — ${order.number}`, `Paiement de ${formatPrice(order.total)} reçu (réf. ${order.paymentRef}).`),
               mail(order.email, `Confirmation de commande ${order.number}`, `Merci pour votre commande de ${order.lines.length} article(s).`),
               ...s.outbox,
             ],

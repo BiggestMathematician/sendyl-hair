@@ -35,7 +35,7 @@ export function Confirmation() {
         ].map(([k, v]) => (
           <div key={k} className="bg-ivory p-4">
             <dt className="text-[0.68rem] uppercase tracking-[0.14em] text-cocoa">{k}</dt>
-            <dd className="mt-1 break-all">{v}</dd>
+            <dd className="mt-1 [overflow-wrap:anywhere]">{v}</dd>
           </div>
         ))}
       </dl>

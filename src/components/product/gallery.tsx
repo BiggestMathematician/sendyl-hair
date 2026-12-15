@@ -16,19 +16,18 @@ export function Gallery({ product }: { product: Product }) {
   };
 
   return (
-    <div className="lg:grid lg:grid-cols-[5rem_1fr] lg:gap-4">
-      <div role="tablist" aria-label="Vues du produit" className="order-2 mt-3 flex gap-2 lg:order-1 lg:mt-0 lg:flex-col">
+    <div className="flex flex-col lg:grid lg:grid-cols-[5rem_1fr] lg:gap-4">
+      <div role="group" aria-label="Vues du produit" className="order-2 mt-3 flex gap-2 lg:order-1 lg:mt-0 lg:flex-col">
         {product.visuals.map((v, i) => (
           <button
             key={v.src}
             type="button"
-            role="tab"
-            aria-selected={active === i}
+            aria-current={active === i}
             aria-label={`Vue ${i + 1} sur ${product.visuals.length}`}
             onClick={() => go(i)}
             className={cn("w-14 ring-offset-2 ring-offset-ivory transition lg:w-full", active === i ? "ring-1 ring-espresso" : "opacity-70 hover:opacity-100")}
           >
-            <ProductVisual visual={v} index={i} />
+            <ProductVisual visual={v} index={i} alt="" />
           </button>
         ))}
       </div>
