@@ -6,9 +6,12 @@ import { OrderCard } from "@/components/account/order-card";
 import { Outbox } from "@/components/account/outbox";
 import { buttonVariants } from "@/components/ui/button";
 import { useDb, useSession } from "@/stores/db";
+import { useMounted } from "@/hooks/use-mounted";
 
 export function Dashboard() {
-  const customer = useSession();
+  const session = useSession();
+  // Vue de connexion prérendue, remplacée par le tableau de bord une fois la session lue
+  const customer = useMounted() ? session : undefined;
   const orders = useDb((s) => s.orders);
   if (!customer)
     return (
